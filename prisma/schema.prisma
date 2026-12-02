@@ -1,0 +1,133 @@
+// LionStorm Creators — Prisma Schema (PostgreSQL)
+// Pronto para provisionamento em PostgreSQL 15/16 / Supabase
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Platform {
+  YOUTUBE
+  TIKTOK
+  INSTAGRAM
+}
+
+enum SubmissionStatus {
+  PENDING_VALIDATION
+  APPROVED
+  REJECTED
+  FLAGGED_REVIEW
+}
+
+enum PayoutStatus {
+  QUEUED
+  PROCESSING
+  PAID
+  FAILED
+}
+
+model Tier {
+  id                  String    @id @default(cuid())
+  slug                String    @unique
+  name                String
+  rankOrder           Int       @unique
+  discordRoleId       String?   @unique
+  payoutCents         Int       // Ex: 25 = R$ 0,25
+  minApprovedVideos   Int       @default(0)
+  minMonthlyViews     Int       @default(0)
+  badgeColor          String
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  creators            Creator[]
+}
+
+model Creator {
+  id                  String            @id @default(cuid())
+  discordUserId       String            @unique
+  discordUsername     String
+  email               String?           @unique
+  pixKey              String?
+  pixKeyType          String?
+  tierId              String
+  tier                Tier              @relation(fields: [tierId], references: [id])
+  balanceCents        Int               @default(0)
+  lifetimeEarnedCents Int               @default(0)
+  isActive            Boolean           @default(true)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  submissions         VideoSubmission[]
+  ledgerEntries       WalletLedger[]
+  payouts             PayoutRequest[]
+}
+
+model AnimationAsset {
+  id                  String            @id @default(cuid())
+  slug                String            @unique
+  title               String
+  description         String
+  durationSeconds     Int
+  aspectRatio         String            @default("9:16")
+  resolution          String            @default("1080x1920")
+  downloadUrl         String
+  previewUrl          String?
+  visualFingerprint   String?           // pHash para checagem automática de outro
+  isActive            Boolean           @default(true)
+  createdAt           DateTime          @default(now())
+  submissions         VideoSubmission[]
+}
+
+model VideoSubmission {
+  id                  String           @id @default(cuid())
+  creatorId           String
+  creator             Creator          @relation(fields: [creatorId], references: [id])
+  animationAssetId    String?
+  animationAsset      AnimationAsset?  @relation(fields: [animationAssetId], references: [id])
+  platform            Platform
+  originalUrl         String
+  canonicalUrl        String
+  externalVideoId     String
+  title               String?
+  authorHandle        String?
+  viewsCount          Int              @default(0)
+  status              SubmissionStatus @default(PENDING_VALIDATION)
+  validationDetails   Json?
+  rewardCents         Int              @default(0)
+  validatedAt         DateTime?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  @@unique([platform, externalVideoId])
+  @@index([creatorId, status])
+}
+
+model WalletLedger {
+  id                  String   @id @default(cuid())
+  creatorId           String
+  creator             Creator  @relation(fields: [creatorId], references: [id])
+  submissionId        String?
+  payoutId            String?
+  amountCents         Int      // Positivo = crédito; Negativo = saque/estorno
+  reason              String
+  createdAt           DateTime @default(now())
+
+  @@index([creatorId, createdAt])
+}
+
+model PayoutRequest {
+  id                  String       @id @default(cuid())
+  creatorId           String
+  creator             Creator      @relation(fields: [creatorId], references: [id])
+  amountCents         Int
+  pixKeySnapshot      String
+  providerReference   String?      @unique // AXION Pay transfer ID
+  status              PayoutStatus @default(QUEUED)
+  failureReason       String?
+  processedAt         DateTime?
+  createdAt           DateTime     @default(now())
+
+  @@index([creatorId, status])
+}
