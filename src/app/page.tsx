@@ -17,6 +17,7 @@ import { PROGRAM_CONFIG, formatBRL } from "@/config/program";
 import { AnimationsLibrary } from "@/components/AnimationsLibrary";
 import { VideoValidatorPanel } from "@/components/VideoValidatorPanel";
 import { TiersCalculator } from "@/components/TiersCalculator";
+import { CloudStoragePanel } from "@/components/CloudStoragePanel";
 
 const WORKFLOW_STEPS = [
   {
@@ -51,6 +52,13 @@ const WORKFLOW_STEPS = [
 
 const ARCHITECTURE_LAYERS = [
   {
+    name: "Cloudflare R2 + Edge Storage Worker",
+    status: "Ativo em Produção",
+    detail:
+      "Bucket lionstorm-creators-media com upload real, CDN Edge e streaming HTTP Range sem taxa de egress.",
+    live: true,
+  },
+  {
     name: "YouTube Data API / oEmbed",
     status: "Ativo no Preview",
     detail: "Validação ao vivo de URL, título, canal e disponibilidade pública.",
@@ -63,16 +71,10 @@ const ARCHITECTURE_LAYERS = [
     live: true,
   },
   {
-    name: "Instagram Graph API (Meta)",
-    status: "Pronto para Credencial",
-    detail: "Parser e normalização ativos; requer App Meta aprovado em produção.",
-    live: false,
-  },
-  {
-    name: "Discord Role Sync + Pix Automático",
-    status: "Schema & Engine Prontos",
+    name: "Instagram Graph API + Discord Sync + Pix",
+    status: "Pronto para Credenciais",
     detail:
-      "Prisma schema (PostgreSQL) pronto para sincronizar cargos do Discord e liquidar via Pix.",
+      "Parser Instagram, Prisma schema PostgreSQL, sync de cargos Discord e motor Pix prontos.",
     live: false,
   },
 ];
@@ -121,6 +123,9 @@ export default function HomePage() {
             </a>
             <a href="#animacoes" className="hover:text-white">
               Animações
+            </a>
+            <a href="#nuvem" className="hover:text-white">
+              Nuvem R2
             </a>
             <a href="#validador" className="hover:text-white">
               Validar Link
@@ -330,6 +335,9 @@ export default function HomePage() {
           onSelectAnimation={setSelectedAnimationSlug}
           onNotify={triggerToast}
         />
+
+        {/* Nuvem & Bucket Cloudflare R2 */}
+        <CloudStoragePanel onNotify={triggerToast} />
 
         {/* Pilar 3: Validador de Link via API */}
         <VideoValidatorPanel

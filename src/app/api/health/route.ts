@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { PROGRAM_CONFIG } from "@/config/program";
+import { checkR2Health } from "@/lib/cloudflare-storage";
 
 export async function GET() {
+  const r2 = await checkR2Health();
+
   return NextResponse.json(
     {
       service: "lionstorm-creators",
@@ -14,7 +17,9 @@ export async function GET() {
         basePayoutCents: PROGRAM_CONFIG.basePayoutCents,
         minAutoWithdrawCents: PROGRAM_CONFIG.minAutoWithdrawCents,
       },
+      storage: r2,
       integrations: {
+        cloudflareR2: r2.reachable && r2.configured ? "live" : r2.reachable ? "edge_online_awaiting_token" : "offline",
         youtubeOEmbed: "live",
         tiktokOEmbed: "live",
         instagramGraphApi: process.env.META_APP_ID ? "configured" : "awaiting_credentials",
