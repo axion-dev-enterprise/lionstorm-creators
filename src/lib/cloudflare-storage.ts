@@ -77,6 +77,9 @@ export async function checkR2Health(): Promise<R2HealthResponse> {
 
   try {
     const res = await fetch(`${baseUrl}/health`, {
+      headers: {
+        "User-Agent": "LionStorm-Creators/1.0",
+      },
       cache: "no-store",
       signal: controller.signal,
     });
@@ -125,6 +128,7 @@ export async function listR2Objects(
   const res = await fetch(`${baseUrl}/api/objects?${query.toString()}`, {
     headers: {
       Authorization: `Bearer ${token}`,
+      "User-Agent": "LionStorm-Creators/1.0",
     },
     cache: "no-store",
   });
@@ -160,6 +164,7 @@ export async function uploadBufferToR2(params: {
       Authorization: `Bearer ${token}`,
       "Content-Type": params.contentType,
       "X-Original-Filename": safeName,
+      "User-Agent": "LionStorm-Creators/1.0",
     },
     body: params.buffer,
   });
@@ -184,6 +189,7 @@ export async function deleteR2Object(key: string): Promise<{ ok: boolean; delete
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,
+      "User-Agent": "LionStorm-Creators/1.0",
     },
   });
 
