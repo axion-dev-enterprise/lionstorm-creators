@@ -11,7 +11,11 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
-import { PROGRAM_CONFIG, formatBRL } from "@/config/program";
+import {
+  PROGRAM_CONFIG,
+  formatBRL,
+  formatNumberBR,
+} from "@/config/program";
 import { END_ANIMATIONS } from "@/data/animations";
 import type { VideoValidationResult } from "@/lib/video-validator";
 
@@ -21,6 +25,9 @@ interface ValidateApiResponse {
     tierSlug: string;
     tierName: string;
     discordRole: string;
+    cpmCents: number;
+    cpmFormatted: string;
+    viewsCount: number;
     amountCents: number;
     amountFormatted: string;
     animationSlug: string | null;
@@ -37,16 +44,16 @@ interface VideoValidatorPanelProps {
 
 const SAMPLE_URLS = [
   {
-    label: "YouTube (ao vivo)",
-    url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-  },
-  {
     label: "TikTok (formato)",
     url: "https://www.tiktok.com/@lionstorm/video/7429184729184729184",
   },
   {
     label: "Instagram Reels",
     url: "https://www.instagram.com/reel/C8x9LionStorm/",
+  },
+  {
+    label: "YouTube (ao vivo)",
+    url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
   },
 ];
 
@@ -57,6 +64,7 @@ export function VideoValidatorPanel({
   onNotify,
 }: VideoValidatorPanelProps) {
   const [urlInput, setUrlInput] = useState<string>("");
+  const [viewsInput, setViewsInput] = useState<number>(25000);
   const [loading, setLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [result, setResult] = useState<ValidateApiResponse | null>(null);
@@ -71,7 +79,7 @@ export function VideoValidatorPanel({
 
     if (!urlInput.trim()) {
       setErrorMessage(
-        "Cole o link de um vídeo do YouTube, TikTok ou Instagram Reels."
+        "Cole o link de um vídeo do TikTok, Instagram Reels ou YouTube."
       );
       return;
     }
@@ -87,6 +95,7 @@ export function VideoValidatorPanel({
           url: urlInput.trim(),
           tierSlug: selectedTierSlug,
           animationSlug: selectedAnimation.slug,
+          viewsCount: viewsInput,
         }),
       });
 
@@ -106,7 +115,7 @@ export function VideoValidatorPanel({
         setResult(payload);
         if (payload.validation.valid) {
           onNotify(
-            `Validação concluída (${payload.validation.parsed?.platform.toUpperCase()}) • Recompensa estimada: ${payload.reward.amountFormatted}.`
+            `Validação concluída (${payload.validation.parsed?.platform.toUpperCase()}) • Crédito CPM: ${payload.reward.amountFormatted}.`
           );
         }
       }
@@ -130,15 +139,15 @@ export function VideoValidatorPanel({
             Pilar 03 • Envio de Link & Validação via API
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Teste a validação de vídeo ao vivo
+            Valide seu TikTok, Reels ou Shorts ao vivo
           </h2>
           <p className="mt-3 text-base leading-relaxed text-slate-300">
-            Cole um link real do YouTube, TikTok ou Instagram Reels. O backend{" "}
+            Cole um link de TikTok, Instagram Reels ou YouTube. O endpoint{" "}
             <code className="rounded bg-obsidian-950 px-1.5 py-0.5 font-mono text-xs text-storm-400">
               POST /api/validate-video
             </code>{" "}
             extrai o ID canônico, gera a chave anti-duplicidade, consulta
-            metadados públicos ao vivo e calcula o crédito do seu cargo.
+            metadados públicos e calcula o pagamento pelo CPM do seu cargo.
           </p>
         </div>
 
@@ -151,7 +160,7 @@ export function VideoValidatorPanel({
                   htmlFor="video-url-input"
                   className="block text-sm font-medium text-slate-200"
                 >
-                  Link do vídeo publicado (YouTube, TikTok ou Instagram)
+                  Link do vídeo publicado (TikTok, Instagram Reels ou YouTube)
                 </label>
                 <div className="relative mt-2">
                   <Link2
@@ -163,7 +172,7 @@ export function VideoValidatorPanel({
                     type="url"
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
-                    placeholder="https://www.youtube.com/shorts/... ou tiktok.com/..."
+                    placeholder="https://www.tiktok.com/@.../video/... ou instagram.com/reel/..."
                     className="min-h-[46px] w-full rounded-lg border border-slate-700 bg-obsidian-950 py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-storm-500 focus:outline-none focus:ring-2 focus:ring-storm-500/30"
                   />
                 </div>
@@ -194,7 +203,7 @@ export function VideoValidatorPanel({
                     htmlFor="tier-select"
                     className="block text-sm font-medium text-slate-200"
                   >
-                    Cargo / Tier atual
+                    Nível / Cargo (CPM)
                   </label>
                   <select
                     id="tier-select"
@@ -204,7 +213,7 @@ export function VideoValidatorPanel({
                   >
                     {PROGRAM_CONFIG.tiers.map((tier) => (
                       <option key={tier.id} value={tier.slug}>
-                        {tier.name} ({formatBRL(tier.payoutCents)}/vídeo)
+                        {tier.name} ({formatBRL(tier.payoutCents)} / 1k views)
                       </option>
                     ))}
                   </select>
@@ -212,19 +221,40 @@ export function VideoValidatorPanel({
 
                 <div>
                   <label
-                    htmlFor="animation-readonly"
+                    htmlFor="views-preview-input"
                     className="block text-sm font-medium text-slate-200"
                   >
-                    Animação final vinculada
+                    Views p/ simular CPM
                   </label>
                   <input
-                    id="animation-readonly"
-                    type="text"
-                    readOnly
-                    value={selectedAnimation.title}
-                    className="mt-2 min-h-[46px] w-full rounded-lg border border-slate-800 bg-obsidian-950/70 px-3 text-sm text-slate-300"
+                    id="views-preview-input"
+                    type="number"
+                    min={1000}
+                    max={50000000}
+                    step={1000}
+                    value={viewsInput}
+                    onChange={(e) =>
+                      setViewsInput(Math.max(1000, Number(e.target.value) || 1000))
+                    }
+                    className="mt-2 min-h-[46px] w-full rounded-lg border border-slate-700 bg-obsidian-950 px-3 font-mono text-sm text-white focus:border-storm-500 focus:outline-none focus:ring-2 focus:ring-storm-500/30"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="animation-readonly"
+                  className="block text-sm font-medium text-slate-200"
+                >
+                  Animação final vinculada
+                </label>
+                <input
+                  id="animation-readonly"
+                  type="text"
+                  readOnly
+                  value={selectedAnimation.title}
+                  className="mt-2 min-h-[46px] w-full rounded-lg border border-slate-800 bg-obsidian-950/70 px-3 text-sm text-slate-300"
+                />
               </div>
 
               {errorMessage && (
@@ -256,7 +286,7 @@ export function VideoValidatorPanel({
                 ) : (
                   <>
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    Validar link e calcular crédito
+                    Validar link e calcular CPM
                   </>
                 )}
               </button>
@@ -285,9 +315,10 @@ export function VideoValidatorPanel({
                   Aguardando envio de link
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  Use um dos links de exemplo ao lado ou cole um vídeo real para
-                  inspecionar a resposta estruturada da API, os metadados
-                  capturados e o valor creditado na carteira.
+                  Use um dos links de exemplo ao lado ou cole um vídeo real do
+                  TikTok, Reels ou YouTube para inspecionar o retorno da API e o
+                  cálculo do CPM ({formatBRL(PROGRAM_CONFIG.basePayoutCents)} a{" "}
+                  {formatBRL(50)} por 1.000 views).
                 </p>
               </div>
             ) : (
@@ -308,10 +339,14 @@ export function VideoValidatorPanel({
 
                   <div className="rounded-lg border border-storm-500/40 bg-storm-600/15 px-3.5 py-2 text-right">
                     <p className="font-mono text-[10px] uppercase tracking-wider text-storm-400">
-                      Crédito ({result.reward.tierName})
+                      {result.reward.tierName} •{" "}
+                      {formatNumberBR(result.reward.viewsCount)} views
                     </p>
                     <p className="font-mono text-lg font-bold text-white">
                       {result.reward.amountFormatted}
+                    </p>
+                    <p className="font-mono text-[10px] text-slate-300">
+                      CPM {result.reward.cpmFormatted}/1k
                     </p>
                   </div>
                 </div>

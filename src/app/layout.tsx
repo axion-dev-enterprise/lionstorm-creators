@@ -21,9 +21,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LionStorm Creators — Clipes, Validação via API e Pagamento Automático",
+  title: "LionStorm Creators — Clipes, Validação via API e Pagamento por CPM",
   description:
-    "Programa oficial de criadores da comunidade LionStorm. Insira a animação oficial no final do vídeo, valide o link de YouTube, Instagram ou TikTok via API e receba a partir de R$ 0,25 com progressão por cargos.",
+    "Programa oficial de criadores da comunidade LionStorm. Insira a animação oficial no final do vídeo, valide links de TikTok, Instagram Reels e YouTube via API e receba por CPM (R$ 0,10 Iniciante, R$ 0,20 Intermediário, R$ 0,50 Avançado a cada 1.000 views).",
 };
 
 export default function RootLayout({

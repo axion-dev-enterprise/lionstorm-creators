@@ -43,9 +43,9 @@ const WORKFLOW_STEPS = [
   },
   {
     step: "04",
-    title: "Pagamento automático",
+    title: "Pagamento automático por CPM",
     description:
-      "O valor do seu cargo (a partir de R$ 0,25) entra no saldo na hora e dispara via Pix automático ao atingir o piso.",
+      "Receba R$ 0,10 (Iniciante), R$ 0,20 (Intermediário) ou R$ 0,50 (Avançado) a cada 1.000 views válidas via Pix automático.",
     icon: Wallet,
   },
 ];
@@ -83,7 +83,7 @@ export default function HomePage() {
   const [selectedAnimationSlug, setSelectedAnimationSlug] = useState<string>(
     "outro-coroa-classic"
   );
-  const [selectedTierSlug, setSelectedTierSlug] = useState<string>("recruta");
+  const [selectedTierSlug, setSelectedTierSlug] = useState<string>("iniciante");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const triggerToast = (message: string) => {
@@ -174,12 +174,17 @@ export default function HomePage() {
 
               <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
                 Adicione a animação oficial da LionStorm no final dos seus
-                vídeos no YouTube Shorts, Instagram Reels ou TikTok. Cada envio
-                validado começa em{" "}
+                vídeos no <strong className="text-white">TikTok</strong>,{" "}
+                <strong className="text-white">Instagram Reels</strong> ou
+                YouTube Shorts. Ganhe por 1.000 visualizações (CPM) começando em{" "}
                 <strong className="font-mono text-white">
                   {formatBRL(PROGRAM_CONFIG.basePayoutCents)}
                 </strong>{" "}
-                e paga mais conforme você sobe de cargo na comunidade.
+                no Iniciante até{" "}
+                <strong className="font-mono text-white">
+                  {formatBRL(50)}
+                </strong>{" "}
+                no Avançado.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -201,18 +206,18 @@ export default function HomePage() {
               <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-slate-800 pt-6">
                 <div>
                   <dt className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-                    Base inicial
+                    Iniciante (CPM)
                   </dt>
                   <dd className="mt-1 font-mono text-xl font-bold text-white">
-                    {formatBRL(PROGRAM_CONFIG.basePayoutCents)}
+                    {formatBRL(10)}
                   </dd>
                 </div>
                 <div>
                   <dt className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-                    Teto por cargo
+                    Avançado (CPM)
                   </dt>
                   <dd className="mt-1 font-mono text-xl font-bold text-storm-400">
-                    {formatBRL(150)}
+                    {formatBRL(50)}
                   </dd>
                 </div>
                 <div>
@@ -220,7 +225,7 @@ export default function HomePage() {
                     Redes aceitas
                   </dt>
                   <dd className="mt-1 font-mono text-xl font-bold text-white">
-                    YT • IG • TT
+                    TT • Reels • YT
                   </dd>
                 </div>
               </dl>
@@ -260,8 +265,8 @@ export default function HomePage() {
                     },
                     {
                       code: "STEP 4",
-                      title: "Pagamento por Cargo",
-                      desc: "R$ 0,25 → R$ 1,50 • Carteira + Pix automático",
+                      title: "Pagamento por CPM",
+                      desc: "R$ 0,10 / R$ 0,20 / R$ 0,50 por 1.000 views • Pix automático",
                     },
                   ].map((item) => (
                     <li
